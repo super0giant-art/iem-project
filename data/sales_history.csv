@@ -1,0 +1,241 @@
+SKU,Product,Month,Demand_Units
+RM-001,Mild Steel Sheet,2025-01,437
+RM-001,Mild Steel Sheet,2025-02,341
+RM-001,Mild Steel Sheet,2025-03,435
+RM-001,Mild Steel Sheet,2025-04,426
+RM-001,Mild Steel Sheet,2025-05,446
+RM-001,Mild Steel Sheet,2025-06,382
+RM-001,Mild Steel Sheet,2025-07,367
+RM-001,Mild Steel Sheet,2025-08,340
+RM-001,Mild Steel Sheet,2025-09,346
+RM-001,Mild Steel Sheet,2025-10,326
+RM-001,Mild Steel Sheet,2025-11,394
+RM-001,Mild Steel Sheet,2025-12,378
+RM-002,Aluminium Rod,2025-01,211
+RM-002,Aluminium Rod,2025-02,225
+RM-002,Aluminium Rod,2025-03,203
+RM-002,Aluminium Rod,2025-04,191
+RM-002,Aluminium Rod,2025-05,216
+RM-002,Aluminium Rod,2025-06,165
+RM-002,Aluminium Rod,2025-07,177
+RM-002,Aluminium Rod,2025-08,167
+RM-002,Aluminium Rod,2025-09,163
+RM-002,Aluminium Rod,2025-10,168
+RM-002,Aluminium Rod,2025-11,184
+RM-002,Aluminium Rod,2025-12,193
+RM-003,Copper Wire,2025-01,542
+RM-003,Copper Wire,2025-02,620
+RM-003,Copper Wire,2025-03,634
+RM-003,Copper Wire,2025-04,577
+RM-003,Copper Wire,2025-05,485
+RM-003,Copper Wire,2025-06,545
+RM-003,Copper Wire,2025-07,537
+RM-003,Copper Wire,2025-08,467
+RM-003,Copper Wire,2025-09,536
+RM-003,Copper Wire,2025-10,457
+RM-003,Copper Wire,2025-11,513
+RM-003,Copper Wire,2025-12,622
+RM-004,Industrial Lubricant,2025-01,74
+RM-004,Industrial Lubricant,2025-02,71
+RM-004,Industrial Lubricant,2025-03,66
+RM-004,Industrial Lubricant,2025-04,66
+RM-004,Industrial Lubricant,2025-05,66
+RM-004,Industrial Lubricant,2025-06,58
+RM-004,Industrial Lubricant,2025-07,57
+RM-004,Industrial Lubricant,2025-08,54
+RM-004,Industrial Lubricant,2025-09,56
+RM-004,Industrial Lubricant,2025-10,52
+RM-004,Industrial Lubricant,2025-11,58
+RM-004,Industrial Lubricant,2025-12,67
+RM-005,Bearing 6204,2025-01,125
+RM-005,Bearing 6204,2025-02,120
+RM-005,Bearing 6204,2025-03,117
+RM-005,Bearing 6204,2025-04,129
+RM-005,Bearing 6204,2025-05,116
+RM-005,Bearing 6204,2025-06,97
+RM-005,Bearing 6204,2025-07,100
+RM-005,Bearing 6204,2025-08,102
+RM-005,Bearing 6204,2025-09,122
+RM-005,Bearing 6204,2025-10,103
+RM-005,Bearing 6204,2025-11,126
+RM-005,Bearing 6204,2025-12,144
+RM-006,Hex Bolt M8,2025-01,532
+RM-006,Hex Bolt M8,2025-02,535
+RM-006,Hex Bolt M8,2025-03,474
+RM-006,Hex Bolt M8,2025-04,499
+RM-006,Hex Bolt M8,2025-05,421
+RM-006,Hex Bolt M8,2025-06,480
+RM-006,Hex Bolt M8,2025-07,560
+RM-006,Hex Bolt M8,2025-08,404
+RM-006,Hex Bolt M8,2025-09,490
+RM-006,Hex Bolt M8,2025-10,495
+RM-006,Hex Bolt M8,2025-11,553
+RM-006,Hex Bolt M8,2025-12,616
+RM-007,Hex Nut M8,2025-01,607
+RM-007,Hex Nut M8,2025-02,699
+RM-007,Hex Nut M8,2025-03,669
+RM-007,Hex Nut M8,2025-04,591
+RM-007,Hex Nut M8,2025-05,517
+RM-007,Hex Nut M8,2025-06,658
+RM-007,Hex Nut M8,2025-07,588
+RM-007,Hex Nut M8,2025-08,618
+RM-007,Hex Nut M8,2025-09,600
+RM-007,Hex Nut M8,2025-10,619
+RM-007,Hex Nut M8,2025-11,674
+RM-007,Hex Nut M8,2025-12,651
+RM-008,Packaging Carton,2025-01,606
+RM-008,Packaging Carton,2025-02,584
+RM-008,Packaging Carton,2025-03,555
+RM-008,Packaging Carton,2025-04,550
+RM-008,Packaging Carton,2025-05,539
+RM-008,Packaging Carton,2025-06,395
+RM-008,Packaging Carton,2025-07,533
+RM-008,Packaging Carton,2025-08,481
+RM-008,Packaging Carton,2025-09,603
+RM-008,Packaging Carton,2025-10,666
+RM-008,Packaging Carton,2025-11,646
+RM-008,Packaging Carton,2025-12,647
+RM-009,Plastic Granules,2025-01,505
+RM-009,Plastic Granules,2025-02,441
+RM-009,Plastic Granules,2025-03,380
+RM-009,Plastic Granules,2025-04,303
+RM-009,Plastic Granules,2025-05,319
+RM-009,Plastic Granules,2025-06,281
+RM-009,Plastic Granules,2025-07,320
+RM-009,Plastic Granules,2025-08,398
+RM-009,Plastic Granules,2025-09,450
+RM-009,Plastic Granules,2025-10,393
+RM-009,Plastic Granules,2025-11,448
+RM-009,Plastic Granules,2025-12,408
+RM-010,Motor 1HP,2025-01,41
+RM-010,Motor 1HP,2025-02,28
+RM-010,Motor 1HP,2025-03,24
+RM-010,Motor 1HP,2025-04,27
+RM-010,Motor 1HP,2025-05,24
+RM-010,Motor 1HP,2025-06,20
+RM-010,Motor 1HP,2025-07,24
+RM-010,Motor 1HP,2025-08,36
+RM-010,Motor 1HP,2025-09,29
+RM-010,Motor 1HP,2025-10,28
+RM-010,Motor 1HP,2025-11,42
+RM-010,Motor 1HP,2025-12,31
+RM-011,V-Belt A42,2025-01,94
+RM-011,V-Belt A42,2025-02,99
+RM-011,V-Belt A42,2025-03,79
+RM-011,V-Belt A42,2025-04,91
+RM-011,V-Belt A42,2025-05,79
+RM-011,V-Belt A42,2025-06,73
+RM-011,V-Belt A42,2025-07,87
+RM-011,V-Belt A42,2025-08,92
+RM-011,V-Belt A42,2025-09,117
+RM-011,V-Belt A42,2025-10,116
+RM-011,V-Belt A42,2025-11,115
+RM-011,V-Belt A42,2025-12,119
+RM-012,Cutting Disc,2025-01,193
+RM-012,Cutting Disc,2025-02,150
+RM-012,Cutting Disc,2025-03,122
+RM-012,Cutting Disc,2025-04,130
+RM-012,Cutting Disc,2025-05,105
+RM-012,Cutting Disc,2025-06,140
+RM-012,Cutting Disc,2025-07,138
+RM-012,Cutting Disc,2025-08,159
+RM-012,Cutting Disc,2025-09,169
+RM-012,Cutting Disc,2025-10,180
+RM-012,Cutting Disc,2025-11,134
+RM-012,Cutting Disc,2025-12,174
+RM-013,Welding Electrode,2025-01,86
+RM-013,Welding Electrode,2025-02,111
+RM-013,Welding Electrode,2025-03,96
+RM-013,Welding Electrode,2025-04,85
+RM-013,Welding Electrode,2025-05,84
+RM-013,Welding Electrode,2025-06,98
+RM-013,Welding Electrode,2025-07,113
+RM-013,Welding Electrode,2025-08,129
+RM-013,Welding Electrode,2025-09,127
+RM-013,Welding Electrode,2025-10,121
+RM-013,Welding Electrode,2025-11,129
+RM-013,Welding Electrode,2025-12,120
+RM-014,Hydraulic Seal,2025-01,73
+RM-014,Hydraulic Seal,2025-02,71
+RM-014,Hydraulic Seal,2025-03,48
+RM-014,Hydraulic Seal,2025-04,49
+RM-014,Hydraulic Seal,2025-05,65
+RM-014,Hydraulic Seal,2025-06,57
+RM-014,Hydraulic Seal,2025-07,67
+RM-014,Hydraulic Seal,2025-08,67
+RM-014,Hydraulic Seal,2025-09,71
+RM-014,Hydraulic Seal,2025-10,82
+RM-014,Hydraulic Seal,2025-11,77
+RM-014,Hydraulic Seal,2025-12,75
+RM-015,Control Relay,2025-01,38
+RM-015,Control Relay,2025-02,32
+RM-015,Control Relay,2025-03,38
+RM-015,Control Relay,2025-04,34
+RM-015,Control Relay,2025-05,42
+RM-015,Control Relay,2025-06,42
+RM-015,Control Relay,2025-07,41
+RM-015,Control Relay,2025-08,47
+RM-015,Control Relay,2025-09,54
+RM-015,Control Relay,2025-10,49
+RM-015,Control Relay,2025-11,45
+RM-015,Control Relay,2025-12,47
+RM-016,PVC Pipe,2025-01,342
+RM-016,PVC Pipe,2025-02,302
+RM-016,PVC Pipe,2025-03,344
+RM-016,PVC Pipe,2025-04,226
+RM-016,PVC Pipe,2025-05,289
+RM-016,PVC Pipe,2025-06,375
+RM-016,PVC Pipe,2025-07,314
+RM-016,PVC Pipe,2025-08,348
+RM-016,PVC Pipe,2025-09,404
+RM-016,PVC Pipe,2025-10,329
+RM-016,PVC Pipe,2025-11,371
+RM-016,PVC Pipe,2025-12,345
+RM-017,Safety Gloves,2025-01,151
+RM-017,Safety Gloves,2025-02,169
+RM-017,Safety Gloves,2025-03,164
+RM-017,Safety Gloves,2025-04,164
+RM-017,Safety Gloves,2025-05,193
+RM-017,Safety Gloves,2025-06,205
+RM-017,Safety Gloves,2025-07,207
+RM-017,Safety Gloves,2025-08,174
+RM-017,Safety Gloves,2025-09,189
+RM-017,Safety Gloves,2025-10,201
+RM-017,Safety Gloves,2025-11,198
+RM-017,Safety Gloves,2025-12,209
+RM-018,Safety Goggles,2025-01,118
+RM-018,Safety Goggles,2025-02,121
+RM-018,Safety Goggles,2025-03,123
+RM-018,Safety Goggles,2025-04,122
+RM-018,Safety Goggles,2025-05,129
+RM-018,Safety Goggles,2025-06,167
+RM-018,Safety Goggles,2025-07,142
+RM-018,Safety Goggles,2025-08,150
+RM-018,Safety Goggles,2025-09,163
+RM-018,Safety Goggles,2025-10,176
+RM-018,Safety Goggles,2025-11,138
+RM-018,Safety Goggles,2025-12,132
+RM-019,Coolant,2025-01,92
+RM-019,Coolant,2025-02,102
+RM-019,Coolant,2025-03,79
+RM-019,Coolant,2025-04,96
+RM-019,Coolant,2025-05,112
+RM-019,Coolant,2025-06,121
+RM-019,Coolant,2025-07,148
+RM-019,Coolant,2025-08,125
+RM-019,Coolant,2025-09,110
+RM-019,Coolant,2025-10,115
+RM-019,Coolant,2025-11,97
+RM-019,Coolant,2025-12,76
+RM-020,Packing Tape,2025-01,166
+RM-020,Packing Tape,2025-02,186
+RM-020,Packing Tape,2025-03,183
+RM-020,Packing Tape,2025-04,186
+RM-020,Packing Tape,2025-05,222
+RM-020,Packing Tape,2025-06,247
+RM-020,Packing Tape,2025-07,231
+RM-020,Packing Tape,2025-08,236
+RM-020,Packing Tape,2025-09,226
+RM-020,Packing Tape,2025-10,210
+RM-020,Packing Tape,2025-11,177
+RM-020,Packing Tape,2025-12,161
