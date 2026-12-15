@@ -1,0 +1,19 @@
+DATA INPUTS
+Inventory master + monthly demand history
+        |
+        v
+DATA VALIDATION
+Required columns, numeric ranges, unique SKUs
+        |
+        v
+INVENTORY ANALYTICS
+Average demand | EOQ | Safety stock | Reorder point
+ABC classification | Moving-average baseline
+        |
+        v
+DECISION SUPPORT
+Stock status | Replenishment recommendation | Cost estimate
+        |
+        v
+USER INTERFACE
+Dashboard | SKU drill-down | CSV export | What-if scenario

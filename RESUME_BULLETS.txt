@@ -1,0 +1,5 @@
+Smart Inventory Optimization and Reorder Management System | Python, Streamlit, Pandas, Plotly, Operations Research
+- Developed an interactive inventory decision-support prototype to analyse stock health and generate SKU-level replenishment recommendations.
+- Implemented EOQ, safety stock, reorder point and ABC classification using configurable cost, demand, lead-time and service-level assumptions.
+- Built demand-history visualizations, a moving-average forecast baseline, cost estimates and CSV-based what-if analysis using a simulated 20-SKU manufacturing dataset.
+- Documented model assumptions, limitations and validation requirements; no real-company savings are claimed because the demonstration dataset is simulated.
