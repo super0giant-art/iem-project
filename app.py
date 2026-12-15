@@ -2,564 +2,418 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
-import plotly.graph_objects as go
 from pathlib import Path
-import io
-
-# ============================================================
-# STOCKWISE | SMART INVENTORY OPTIMIZATION & REORDER MANAGEMENT
-# Complete replacement for app.py
-# ============================================================
 
 st.set_page_config(
-    page_title="StockWise | Inventory Intelligence",
+    page_title="Stockwise | Inventory Intelligence",
     page_icon="📦",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
-# ---------------------------- THEME ----------------------------
+# ---------- Visual system ----------
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-/* Keep Streamlit's native text colours wherever possible.
-   Avoid broad selectors and !important rules that can hide text. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 :root {
-  --ink: #24233b;
-  --muted: #68677d;
-  --purple: #6253d8;
-  --page: #f5f6fb;
+    --ink:#172033; --muted:#687386; --line:#e7ebf2; --panel:#ffffff;
+    --canvas:#f5f7fb; --navy:#172b4d; --blue:#4263eb; --teal:#0f9d8a;
 }
-html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
-.stApp {
-  background: radial-gradient(circle at 90% 0%, rgba(98,83,216,.09), transparent 26%),
-              var(--page);
-  color: var(--ink);
-}
-.block-container { max-width: 1580px; padding-top: 1.4rem; padding-bottom: 3rem; }
-h1, h2, h3, h4 {
-  font-family: 'Space Grotesk', sans-serif !important;
-  color: var(--ink);
-  letter-spacing: -.45px;
-}
-h1 { font-size: 2.25rem !important; font-weight: 700; }
-
-/* Sidebar: light typography on dark surface, dark text inside controls */
-[data-testid="stSidebar"] {
-  background: linear-gradient(160deg, #1d1c39, #30285f);
-}
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-[data-testid="stSidebar"] [data-testid="stWidgetLabel"],
-[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
-  color: #f4f2ff;
-}
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
-  color: #c7c3e2;
-}
-[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.18); }
-[data-testid="stSidebar"] input { color: #24233b !important; }
-[data-testid="stSidebar"] [data-baseweb="select"] *,
-[data-testid="stSidebar"] [data-baseweb="popover"] * { color: #24233b; }
-
-/* Hero banner */
-.hero {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(112deg, #24204f, #5142b6 58%, #7566e8);
-  color: #fff;
-  padding: 34px 38px;
-  border-radius: 23px;
-  margin-bottom: 25px;
-  box-shadow: 0 14px 34px rgba(55,45,135,.16);
-}
-.hero:after {
-  content: '';
-  position: absolute;
-  width: 260px; height: 260px;
-  right: -55px; top: -140px;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 50%;
-  box-shadow: 0 0 0 28px rgba(255,255,255,.035),
-              0 0 0 56px rgba(255,255,255,.025);
-}
-.hero .eyebrow {
-  color: #d3ceff;
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: 1.8px;
-}
-.hero h1 {
-  color: #fff !important;
-  font-size: clamp(2rem, 3.2vw, 2.7rem) !important;
-  line-height: 1.12;
-  margin: 7px 0 9px;
-}
-.hero p { color: #f0edff !important; margin: 0; max-width: 760px; }
-
-/* KPI cards */
+html, body, [class*="css"] {font-family:'DM Sans',sans-serif;}
+.stApp {background:var(--canvas); color:var(--ink);}
+.block-container {padding-top:1.7rem; padding-bottom:3rem; max-width:1500px;}
+h1,h2,h3 {font-family:'Manrope',sans-serif; color:var(--ink);}
+h1 {font-weight:800; letter-spacing:-1.2px;}
+h2,h3 {font-weight:700; letter-spacing:-.4px;}
+[data-testid="stSidebar"] {background:#172b4d;}
+[data-testid="stSidebar"] * {color:#f5f7ff !important;}
+[data-testid="stSidebar"] [data-baseweb="select"] * {color:#172033 !important;}
+[data-testid="stSidebar"] .stSlider [data-testid="stTickBar"] {background:#9fb2d1;}
+[data-testid="stSidebar"] hr {border-color:#3d5273;}
 [data-testid="stMetric"] {
-  background: #fff;
-  border: 1px solid #e8e7f2;
-  border-radius: 16px;
-  padding: 17px 19px;
-  box-shadow: 0 5px 17px rgba(39,34,91,.045);
+    background:#fff; border:1px solid var(--line); padding:18px 20px;
+    border-radius:15px; box-shadow:0 3px 12px rgba(22,34,57,.035);
 }
-[data-testid="stMetricLabel"] { color: #65647b; }
-[data-testid="stMetricValue"] {
-  color: #252340;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
+[data-testid="stMetricLabel"] {color:var(--muted); font-weight:600;}
+[data-testid="stMetricValue"] {color:var(--ink); font-family:'Manrope',sans-serif; font-weight:800;}
+[data-testid="stTabs"] button {font-weight:700; padding:12px 15px;}
+[data-testid="stTabs"] button[aria-selected="true"] {color:var(--blue);}
+div[data-testid="stDataFrame"] {border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+.stButton>button, .stDownloadButton>button {
+    border-radius:10px; font-weight:700; min-height:42px;
 }
-
-/* Navigation tabs */
-[data-testid="stTabs"] [role="tablist"] {
-  gap: 7px;
-  border-bottom: 1px solid #e6e5ef;
-  padding-bottom: 9px;
+.stButton>button[kind="primary"] {background:var(--blue); border-color:var(--blue);}
+.hero {
+    background:linear-gradient(115deg,#172b4d 0%,#294b7a 60%,#4263eb 100%);
+    color:white; padding:28px 32px; border-radius:20px; margin-bottom:22px;
+    box-shadow:0 12px 30px rgba(23,43,77,.15);
 }
-[data-testid="stTabs"] button {
-  border-radius: 10px;
-  padding: 9px 12px;
-  color: #514f68;
-  background: #fff;
-  border: 1px solid #e9e8f1;
-}
-[data-testid="stTabs"] button[aria-selected="true"] {
-  background: #6253d8;
-  border-color: #6253d8;
-  color: #fff;
-}
-[data-testid="stTabs"] button[aria-selected="true"] p { color: #fff; }
-
-/* Charts, tables and expanders */
-[data-testid="stPlotlyChart"] {
-  background: #fff;
-  border: 1px solid #e9e8f1;
-  border-radius: 16px;
-  padding: 7px;
-  box-shadow: 0 5px 17px rgba(39,34,91,.035);
-}
-[data-testid="stDataFrame"] {
-  background: #fff;
-  border: 1px solid #e8e7f0;
-  border-radius: 12px;
-  overflow: hidden;
-}
-[data-testid="stExpander"] {
-  background: #fff;
-  border: 1px solid #e8e7f0;
-  border-radius: 12px;
-}
-[data-testid="stExpander"] summary { color: #292840; }
-
-/* Inputs and buttons */
-[data-baseweb="select"] > div,
-[data-baseweb="input"] > div,
-[data-baseweb="textarea"] > div { border-radius: 9px; }
-.stButton > button, .stDownloadButton > button {
-  border-radius: 10px;
-  min-height: 41px;
-  font-weight: 700;
-  border: 1px solid #dedbf2;
-}
-.stButton > button[kind="primary"],
-.stDownloadButton > button[kind="primary"] {
-  background: #6253d8;
-  color: #fff;
-  border: 1px solid #6253d8;
-}
-[data-testid="stAlert"] { border-radius: 12px; }
-.card {
-  background: #fff;
-  border: 1px solid #e9e8f1;
-  border-radius: 15px;
-  padding: 18px 20px;
-}
-.muted { color: #68677d; }
-footer { visibility: hidden; }
+.hero h1 {color:white !important; margin:0 0 6px 0; font-size:2.1rem;}
+.hero p {color:#dce6f7; margin:0; font-size:1rem;}
+.eyebrow {text-transform:uppercase; letter-spacing:1.5px; font-size:.72rem;
+    font-weight:700; color:#a9c2f5; margin-bottom:9px;}
+.section-note {color:var(--muted); margin-top:-8px; margin-bottom:18px;}
+.pill {display:inline-block; padding:5px 10px; border-radius:30px;
+    font-size:.75rem; font-weight:700; background:#eaf0ff; color:#3456c5;}
+.small-muted {color:var(--muted); font-size:.86rem;}
+div[data-testid="stAlert"] {border-radius:12px;}
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------------------- DATA ----------------------------
-BASE = Path(__file__).parent
-DATA = BASE / "data"
+DATA_DIR = Path(__file__).parent / "data"
+INV_PATH = DATA_DIR / "sample_inventory.csv"
+HIST_PATH = DATA_DIR / "sales_history.csv"
 
-def read_csv_flexible(filename):
-    candidates = [DATA / filename, BASE / filename]
-    for p in candidates:
-        if p.exists():
-            return pd.read_csv(p)
-    return None
+REQUIRED_INV = ["SKU","Product","Category","Unit","Current_Stock","Unit_Cost_INR",
+                "Annual_Order_Cost_INR","Lead_Time_Days","Daily_Demand_StdDev",
+                "Annual_Demand_Units","Supplier"]
+REQUIRED_HIST = ["SKU","Product","Month","Demand_Units"]
 
-def first_col(df, options, default=None):
-    lower = {str(c).strip().lower(): c for c in df.columns}
-    for opt in options:
-        if opt.lower() in lower:
-            return lower[opt.lower()]
-    for c in df.columns:
-        cl = str(c).lower().replace("_", " ").strip()
-        if any(opt.lower().replace("_", " ") in cl for opt in options):
-            return c
-    return default
+def load_csv(path):
+    if not path.exists():
+        raise FileNotFoundError(f"Could not find {path.name}. Make sure it is inside the data/ folder in GitHub.")
+    return pd.read_csv(path)
 
-def normalize_inventory(raw):
-    df = raw.copy()
-    aliases = {
-        "SKU": ["SKU", "Product_ID", "Item_ID", "Code"],
-        "Product": ["Product", "Product_Name", "Item", "Item_Name", "Name"],
-        "Category": ["Category", "Product_Category", "Type"],
-        "Current_Stock": ["Current_Stock", "Stock", "On_Hand", "Quantity", "Available_Stock"],
-        "Unit_Cost": ["Unit_Cost_INR", "Unit_Cost", "Cost_Per_Unit", "Price", "Cost"],
-        "Order_Cost": ["Annual_Order_Cost_INR", "Ordering_Cost", "Order_Cost", "Cost_Per_Order", "Setup_Cost"],
-        "Lead_Time": ["Lead_Time_Days", "Lead_Time", "Delivery_Time_Days"],
-        "Demand_Std": ["Daily_Demand_StdDev", "Demand_StdDev", "Daily_Std_Dev", "Std_Dev"],
-        "Annual_Demand": ["Annual_Demand_Units", "Annual_Demand", "Yearly_Demand", "Demand"],
-        "Supplier": ["Supplier", "Vendor"]
-    }
-    for target, opts in aliases.items():
-        c = first_col(df, opts)
-        if c is not None and c != target:
-            df[target] = df[c]
-    defaults = {
-        "SKU": [f"SKU-{i+1:03}" for i in range(len(df))],
-        "Product": [f"Product {i+1}" for i in range(len(df))],
-        "Category": ["Uncategorised"] * len(df),
-        "Current_Stock": [0] * len(df),
-        "Unit_Cost": [1] * len(df),
-        "Order_Cost": [500] * len(df),
-        "Lead_Time": [7] * len(df),
-        "Demand_Std": [0] * len(df),
-        "Annual_Demand": [0] * len(df),
-        "Supplier": ["Not specified"] * len(df)
-    }
-    for c, values in defaults.items():
-        if c not in df.columns:
-            df[c] = values
-    for c in ["Current_Stock","Unit_Cost","Order_Cost","Lead_Time","Demand_Std","Annual_Demand"]:
-        df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0).clip(lower=0)
-    return df
+def validate_inventory(df):
+    missing = [c for c in REQUIRED_INV if c not in df.columns]
+    if missing:
+        raise ValueError("Inventory file is missing columns: " + ", ".join(missing))
+    out = df.copy()
+    numeric = ["Current_Stock","Unit_Cost_INR","Annual_Order_Cost_INR","Lead_Time_Days",
+               "Daily_Demand_StdDev","Annual_Demand_Units"]
+    for c in numeric:
+        out[c] = pd.to_numeric(out[c], errors="coerce")
+    if out[numeric].isna().any().any():
+        raise ValueError("Numeric inventory fields contain blank or non-numeric values.")
+    if (out[numeric] < 0).any().any():
+        raise ValueError("Inventory numeric fields cannot be negative.")
+    if out["SKU"].duplicated().any():
+        raise ValueError("SKU values must be unique.")
+    return out
 
-def normalize_history(raw):
-    df = raw.copy()
-    aliases = {
-        "SKU": ["SKU", "Product_ID", "Item_ID", "Code"],
-        "Product": ["Product", "Product_Name", "Item", "Item_Name", "Name"],
-        "Month": ["Month", "Date", "Period"],
-        "Demand": ["Demand_Units", "Demand", "Sales", "Quantity_Sold", "Units_Sold"]
-    }
-    for target, opts in aliases.items():
-        c = first_col(df, opts)
-        if c is not None and c != target:
-            df[target] = df[c]
-    if "SKU" not in df: df["SKU"] = "UNKNOWN"
-    if "Product" not in df: df["Product"] = df["SKU"]
-    if "Month" not in df: df["Month"] = np.arange(len(df))
-    if "Demand" not in df: df["Demand"] = 0
-    df["Demand"] = pd.to_numeric(df["Demand"], errors="coerce").fillna(0).clip(lower=0)
-    return df
+def validate_history(df):
+    missing = [c for c in REQUIRED_HIST if c not in df.columns]
+    if missing:
+        raise ValueError("Sales history file is missing columns: " + ", ".join(missing))
+    out = df.copy()
+    out["Demand_Units"] = pd.to_numeric(out["Demand_Units"], errors="coerce")
+    if out["Demand_Units"].isna().any() or (out["Demand_Units"] < 0).any():
+        raise ValueError("Demand_Units must contain non-negative numbers.")
+    out["Month"] = pd.to_datetime(out["Month"], errors="coerce")
+    if out["Month"].isna().any():
+        raise ValueError("Month values must be valid dates such as 2025-01.")
+    return out
 
-inventory_raw = read_csv_flexible("sample_inventory.csv")
-history_raw = read_csv_flexible("sales_history.csv")
+def calculate_metrics(inv, service_level_z=1.645, working_days=300, holding_rate=0.20):
+    x = inv.copy()
+    x["Daily_Demand_Mean"] = x["Annual_Demand_Units"] / working_days
+    denom = (x["Unit_Cost_INR"] * holding_rate).replace(0, np.nan)
+    x["EOQ_Units"] = np.sqrt((2 * x["Annual_Demand_Units"] * x["Annual_Order_Cost_INR"]) / denom)
+    x["EOQ_Units"] = x["EOQ_Units"].replace([np.inf, -np.inf], np.nan).fillna(0)
+    x["Safety_Stock_Units"] = service_level_z * x["Daily_Demand_StdDev"] * np.sqrt(x["Lead_Time_Days"])
+    x["Reorder_Point_Units"] = x["Daily_Demand_Mean"] * x["Lead_Time_Days"] + x["Safety_Stock_Units"]
+    x["Annual_Holding_Cost_per_Unit_INR"] = x["Unit_Cost_INR"] * holding_rate
+    x["Annual_Ordering_Cost_at_EOQ_INR"] = np.where(
+        x["EOQ_Units"] > 0,
+        (x["Annual_Demand_Units"] / x["EOQ_Units"]) * x["Annual_Order_Cost_INR"], 0
+    )
+    x["Annual_Holding_Cost_at_EOQ_INR"] = (x["EOQ_Units"] / 2) * x["Annual_Holding_Cost_per_Unit_INR"]
+    x["Relevant_Annual_Cost_at_EOQ_INR"] = (
+        x["Annual_Ordering_Cost_at_EOQ_INR"] + x["Annual_Holding_Cost_at_EOQ_INR"]
+    )
+    x["Annual_Consumption_Value_INR"] = x["Annual_Demand_Units"] * x["Unit_Cost_INR"]
+    x["Stock_Value_INR"] = x["Current_Stock"] * x["Unit_Cost_INR"]
+    x["Stock_Status"] = np.where(
+        x["Current_Stock"] <= x["Reorder_Point_Units"], "REORDER NOW",
+        np.where(x["Current_Stock"] <= 1.25 * x["Reorder_Point_Units"], "WATCH", "HEALTHY")
+    )
+    x = x.sort_values("Annual_Consumption_Value_INR", ascending=False).reset_index(drop=True)
+    total = x["Annual_Consumption_Value_INR"].sum()
+    x["Cumulative_Value_Pct"] = x["Annual_Consumption_Value_INR"].cumsum() / total * 100 if total else 0
+    x["ABC_Class"] = np.select(
+        [x["Cumulative_Value_Pct"] <= 80, x["Cumulative_Value_Pct"] <= 95],
+        ["A", "B"], default="C"
+    )
+    return x
 
-if inventory_raw is None:
-    st.error("Inventory data file not found. Please keep sample_inventory.csv inside the data/ folder in your GitHub repository.")
+def money(v):
+    return f"₹{v:,.0f}"
+
+# ---------- Load data ----------
+if "inventory" not in st.session_state:
+    st.session_state.inventory = load_csv(INV_PATH)
+if "history" not in st.session_state:
+    st.session_state.history = load_csv(HIST_PATH)
+
+# ---------- Sidebar controls ----------
+with st.sidebar:
+    st.markdown("## 📦 STOCKWISE")
+    st.caption("INVENTORY INTELLIGENCE")
+    st.divider()
+    st.markdown("### Model parameters")
+    service = st.selectbox("Target service level", ["90%","95%","97.5%","99%"], index=1)
+    z_map = {"90%":1.282, "95%":1.645, "97.5%":1.960, "99%":2.326}
+    working_days = st.number_input("Working days per year", min_value=200, max_value=365, value=300, step=5)
+    holding_rate = st.slider("Annual holding cost rate", min_value=5, max_value=40, value=20, step=1) / 100
+    st.divider()
+    st.markdown("**Data source**")
+    st.info("Demonstration dataset. Values are simulated, not live company data.")
+    st.caption("Changes made in this app are session-only unless downloaded.")
+
+try:
+    inv = validate_inventory(st.session_state.inventory)
+    hist = validate_history(st.session_state.history)
+    metrics = calculate_metrics(inv, z_map[service], working_days, holding_rate)
+except Exception as e:
+    st.error(str(e))
     st.stop()
 
-inv = normalize_inventory(inventory_raw)
-hist = normalize_history(history_raw) if history_raw is not None else pd.DataFrame(columns=["SKU","Product","Month","Demand"])
-
-# ----------------------- USER CONTROLS -----------------------
-with st.sidebar:
-    st.markdown("## 📦 StockWise")
-    st.caption("INVENTORY INTELLIGENCE")
-    st.markdown("---")
-    st.markdown("### Workspace")
-    service_level = st.selectbox("Target service level", [90, 95, 97.5, 99], index=1, format_func=lambda x: f"{x}%")
-    holding_rate = st.slider("Annual holding cost rate", 5, 40, 20, 1, format="%d%%") / 100
-    forecast_months = st.slider("Moving average window", 2, 6, 3)
-    st.markdown("---")
-    st.markdown("### Data")
-    st.caption(f"{len(inv):,} inventory records")
-    st.caption(f"{len(hist):,} sales history records")
-    st.markdown("---")
-    st.caption("Academic prototype • Simulated sample data")
-
-z_map = {90:1.282, 95:1.645, 97.5:1.96, 99:2.326}
-z = z_map[service_level]
-
-# ----------------------- CORE CALCULATIONS -----------------------
-inv["Daily_Demand"] = inv["Annual_Demand"] / 365
-inv["Holding_Cost_Unit"] = inv["Unit_Cost"] * holding_rate
-inv["EOQ"] = np.where(
-    (inv["Annual_Demand"] > 0) & (inv["Holding_Cost_Unit"] > 0) & (inv["Order_Cost"] > 0),
-    np.sqrt((2 * inv["Annual_Demand"] * inv["Order_Cost"]) / inv["Holding_Cost_Unit"]), 0
-)
-inv["Safety_Stock"] = z * inv["Demand_Std"] * np.sqrt(inv["Lead_Time"])
-inv["Reorder_Point"] = inv["Daily_Demand"] * inv["Lead_Time"] + inv["Safety_Stock"]
-inv["Inventory_Value"] = inv["Current_Stock"] * inv["Unit_Cost"]
-inv["Annual_Consumption_Value"] = inv["Annual_Demand"] * inv["Unit_Cost"]
-inv["Order_Cycle_Cost"] = np.where(inv["EOQ"] > 0, inv["Annual_Demand"] / inv["EOQ"] * inv["Order_Cost"], 0)
-inv["Holding_Cycle_Cost"] = inv["EOQ"] / 2 * inv["Holding_Cost_Unit"]
-inv["Estimated_Annual_Cost"] = inv["Order_Cycle_Cost"] + inv["Holding_Cycle_Cost"]
-inv["Status"] = np.select(
-    [inv["Current_Stock"] <= inv["Reorder_Point"], inv["Current_Stock"] <= inv["Reorder_Point"] * 1.25],
-    ["Reorder now", "Watch"],
-    default="Healthy"
-)
-
-# ABC classification based on annual consumption value
-abc = inv.sort_values("Annual_Consumption_Value", ascending=False).copy()
-total_value = abc["Annual_Consumption_Value"].sum()
-abc["Cumulative_Value_%"] = (abc["Annual_Consumption_Value"].cumsum() / total_value * 100) if total_value > 0 else 0
-abc["ABC_Class"] = np.select([abc["Cumulative_Value_%"] <= 80, abc["Cumulative_Value_%"] <= 95], ["A","B"], default="C")
-inv = inv.merge(abc[["SKU","ABC_Class","Cumulative_Value_%"]], on="SKU", how="left")
-inv["ABC_Class"] = inv["ABC_Class"].fillna("C")
-
-# Demand forecast: moving average of most recent observations for each SKU
-forecast_rows = []
-if not hist.empty:
-    for sku, group in hist.groupby("SKU"):
-        group = group.copy()
-        recent = group["Demand"].tail(forecast_months)
-        avg = float(recent.mean()) if len(recent) else 0
-        forecast_rows.append({"SKU":sku, "Forecast_Next_Month":avg, "History_Mean":float(group["Demand"].mean())})
-forecast = pd.DataFrame(forecast_rows)
-if not forecast.empty:
-    inv = inv.merge(forecast[["SKU","Forecast_Next_Month"]], on="SKU", how="left")
-else:
-    inv["Forecast_Next_Month"] = np.nan
-
-# ---------------------------- HEADER ----------------------------
+# ---------- Header ----------
 st.markdown("""
 <div class="hero">
- <div class="eyebrow">INVENTORY CONTROL CENTER</div>
- <h1>Smarter inventory. Better decisions.</h1>
- <p>Monitor stock health, identify reorder priorities, forecast demand and understand inventory costs from one workspace.</p>
+  <div class="eyebrow">OPERATIONS • PROCUREMENT • ANALYTICS</div>
+  <h1>Inventory, under control.</h1>
+  <p>A decision-support workspace for stock health, replenishment planning and inventory cost visibility.</p>
 </div>
 """, unsafe_allow_html=True)
 
-# ----------------------------- NAV -----------------------------
-tabs = st.tabs(["✦ Overview", "▦ Inventory & Reorder", "◉ ABC Analysis", "↗ Demand Forecast", "₹ Cost Analysis", "⚙ Data Management", "ⓘ Methodology"])
+pages = st.tabs([
+    "◈ Overview", "▤ Inventory & Reorder", "◉ ABC Analysis",
+    "⌁ Demand Forecast", "₹ Cost Analysis", "⇧ Data Management", "ⓘ Methodology"
+])
 
-# ---------------------------- OVERVIEW ----------------------------
-with tabs[0]:
-    st.subheader("Business overview")
-    st.markdown('<p class="muted">A live snapshot of your inventory position and the actions that need attention.</p>', unsafe_allow_html=True)
-    total_skus = len(inv)
-    total_value = inv["Inventory_Value"].sum()
-    reorder_count = int((inv["Status"] == "Reorder now").sum())
-    watch_count = int((inv["Status"] == "Watch").sum())
-    c1,c2,c3,c4 = st.columns(4)
-    c1.metric("Total SKUs", f"{total_skus:,}", "Products tracked")
-    c2.metric("Inventory value", f"₹{total_value:,.0f}", "At current stock")
-    c3.metric("Reorder alerts", f"{reorder_count}", "Need attention")
-    c4.metric("Watchlist", f"{watch_count}", "Approaching reorder")
+# ---------- Overview ----------
+with pages[0]:
+    st.subheader("Inventory overview")
+    st.markdown('<p class="section-note">A live summary of the current sample inventory and its replenishment priorities.</p>', unsafe_allow_html=True)
+    reorder_count = int((metrics["Stock_Status"] == "REORDER NOW").sum())
+    watch_count = int((metrics["Stock_Status"] == "WATCH").sum())
+    healthy_count = int((metrics["Stock_Status"] == "HEALTHY").sum())
+    k1,k2,k3,k4 = st.columns(4)
+    k1.metric("Products tracked", f"{len(metrics):,}")
+    k2.metric("Current stock value", money(metrics["Stock_Value_INR"].sum()))
+    k3.metric("Reorder required", f"{reorder_count}", f"{reorder_count} items need action" if reorder_count else "No urgent items")
+    k4.metric("Needs monitoring", f"{watch_count}", f"{healthy_count} healthy")
     st.write("")
-    left,right = st.columns([1.15, .85], gap="large")
+    left,right = st.columns([1,1.35])
     with left:
-        st.markdown("### Stock health")
-        status_counts = inv["Status"].value_counts().reindex(["Healthy","Watch","Reorder now"], fill_value=0).reset_index()
-        status_counts.columns = ["Status","Products"]
-        fig = px.bar(status_counts, x="Status", y="Products", color="Status",
-                     color_discrete_map={"Healthy":"#18ad83","Watch":"#f1ad42","Reorder now":"#e45d75"},
-                     text="Products")
-        fig.update_layout(showlegend=False, height=330, margin=dict(l=10,r=10,t=20,b=10),
-                          paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                          yaxis_title="Number of products", xaxis_title="")
+        status = pd.DataFrame({"Status":["Reorder now","Watch","Healthy"],"Products":[reorder_count,watch_count,healthy_count]})
+        fig = px.pie(status, names="Status", values="Products", hole=.68,
+                     color="Status", color_discrete_map={"Reorder now":"#e45757","Watch":"#f2b84b","Healthy":"#20a486"})
+        fig.update_layout(title="Stock health mix", margin=dict(t=55,b=10,l=10,r=10), legend_title="")
         st.plotly_chart(fig, use_container_width=True)
     with right:
-        st.markdown("### Inventory value by ABC class")
-        abc_value = inv.groupby("ABC_Class", as_index=False)["Annual_Consumption_Value"].sum()
-        fig2 = px.pie(abc_value, names="ABC_Class", values="Annual_Consumption_Value", hole=.62,
-                      color="ABC_Class", color_discrete_map={"A":"#6655df","B":"#20bfc1","C":"#f2ad4c"})
-        fig2.update_layout(height=330, margin=dict(l=5,r=5,t=20,b=5), paper_bgcolor="rgba(0,0,0,0)",
-                           legend_title_text="Class")
-        st.plotly_chart(fig2, use_container_width=True)
-    st.markdown("### Priority actions")
-    urgent = inv[inv["Status"] == "Reorder now"].sort_values("Current_Stock")
-    if urgent.empty:
-        st.success("No products are currently below their calculated reorder point.")
+        cat = metrics.groupby("Category", as_index=False)["Stock_Value_INR"].sum().sort_values("Stock_Value_INR", ascending=False)
+        fig = px.bar(cat, x="Category", y="Stock_Value_INR", color="Stock_Value_INR",
+                     color_continuous_scale=["#b9c8ff","#4263eb"], title="Capital currently tied up by category")
+        fig.update_layout(margin=dict(t=55,b=10,l=10,r=10), coloraxis_showscale=False,
+                          xaxis_title="", yaxis_title="Stock value (₹)")
+        st.plotly_chart(fig, use_container_width=True)
+    st.subheader("Priority action list")
+    priority = metrics[metrics["Stock_Status"] != "HEALTHY"][
+        ["SKU","Product","Current_Stock","Reorder_Point_Units","Stock_Status","Supplier"]
+    ].copy()
+    if priority.empty:
+        st.success("All products are currently above the watch threshold.")
     else:
-        st.dataframe(urgent[["SKU","Product","Current_Stock","Reorder_Point","EOQ","Supplier"]].rename(
-            columns={"Current_Stock":"Current stock","Reorder_Point":"Reorder point","EOQ":"Suggested order qty"}),
-            use_container_width=True, hide_index=True)
-    st.caption("Status is a simplified comparison of on-hand stock against reorder point. Review supplier and operational constraints before ordering.")
+        priority = priority.sort_values("Stock_Status")
+        st.dataframe(priority, use_container_width=True, hide_index=True)
+    st.caption("Status is based on on-hand stock compared with the calculated reorder point. It is a planning alert, not an automatically generated purchase order.")
 
-# ----------------------- INVENTORY & REORDER -----------------------
-with tabs[1]:
-    st.subheader("Inventory & reorder management")
-    st.markdown('<p class="muted">Find products requiring replenishment and review suggested order quantities.</p>', unsafe_allow_html=True)
-    f1,f2,f3 = st.columns([1,1,1.3])
-    with f1: status_filter = st.selectbox("Stock status", ["All","Reorder now","Watch","Healthy"])
-    with f2: class_filter = st.selectbox("ABC class", ["All","A","B","C"])
-    with f3: search = st.text_input("Search product or SKU", placeholder="Type a product name or SKU")
-    view = inv.copy()
-    if status_filter != "All": view = view[view["Status"] == status_filter]
-    if class_filter != "All": view = view[view["ABC_Class"] == class_filter]
-    if search:
-        view = view[view["Product"].astype(str).str.contains(search,case=False,na=False) |
-                    view["SKU"].astype(str).str.contains(search,case=False,na=False)]
-    display = view[["SKU","Product","Category","Current_Stock","Daily_Demand","Lead_Time","Safety_Stock","Reorder_Point","EOQ","Status","ABC_Class","Supplier"]].copy()
-    display.columns = ["SKU","Product","Category","On-hand","Avg. daily demand","Lead time (days)","Safety stock","Reorder point","EOQ qty","Status","ABC","Supplier"]
-    st.caption(f"Showing {len(view)} of {len(inv)} products")
-    st.dataframe(display, use_container_width=True, hide_index=True,
-                 column_config={
-                     "On-hand":st.column_config.NumberColumn(format="%.0f"),
-                     "Avg. daily demand":st.column_config.NumberColumn(format="%.2f"),
-                     "Safety stock":st.column_config.NumberColumn(format="%.0f"),
-                     "Reorder point":st.column_config.NumberColumn(format="%.0f"),
-                     "EOQ qty":st.column_config.NumberColumn(format="%.0f"),
-                 })
-    st.download_button("⬇ Download filtered inventory", view.to_csv(index=False).encode("utf-8"),
-                       "stockwise_inventory_report.csv", "text/csv")
-    st.markdown("### Reorder recommendation")
-    choices = view["SKU"].astype(str).tolist()
-    if choices:
-        selected_sku = st.selectbox("Select a product", choices, format_func=lambda x: f"{x} · {view.loc[view['SKU'].astype(str)==x,'Product'].iloc[0]}")
-        row = view[view["SKU"].astype(str)==selected_sku].iloc[0]
-        a,b,c,d = st.columns(4)
-        a.metric("Current stock", f"{row['Current_Stock']:,.0f}")
-        b.metric("Reorder point", f"{row['Reorder_Point']:,.0f}")
-        c.metric("Suggested EOQ", f"{row['EOQ']:,.0f}")
-        d.metric("Safety stock", f"{row['Safety_Stock']:,.0f}")
-        if row["Status"] == "Reorder now":
-            st.warning(f"Stock is at or below the reorder point. Review replenishment for **{row['Product']}**.")
-        elif row["Status"] == "Watch":
-            st.info(f"This product is approaching its reorder point.")
-        else:
-            st.success("Current stock is above the watch threshold.")
+# ---------- Inventory & Reorder ----------
+with pages[1]:
+    st.subheader("Replenishment workspace")
+    st.markdown('<p class="section-note">Inspect a product, understand its replenishment trigger and export the full recommendation set.</p>', unsafe_allow_html=True)
+    selected = st.selectbox("Choose a product", metrics["SKU"] + "  ·  " + metrics["Product"])
+    sku = selected.split("  ·  ")[0]
+    row = metrics[metrics["SKU"] == sku].iloc[0]
+    a,b,c,d = st.columns(4)
+    a.metric("On-hand stock", f'{row["Current_Stock"]:,.0f} {row["Unit"]}')
+    b.metric("EOQ order size", f'{row["EOQ_Units"]:,.0f} {row["Unit"]}')
+    c.metric("Reorder trigger", f'{row["Reorder_Point_Units"]:,.1f} {row["Unit"]}')
+    d.metric("Safety buffer", f'{row["Safety_Stock_Units"]:,.1f} {row["Unit"]}')
+    if row["Stock_Status"] == "REORDER NOW":
+        st.error("Replenishment alert: current stock is at or below the reorder point.")
+    elif row["Stock_Status"] == "WATCH":
+        st.warning("Monitor this item: stock is approaching its reorder point.")
     else:
-        st.info("No products match the selected filters.")
+        st.success("Stock is currently above the watch threshold.")
+    left,right = st.columns(2)
+    with left:
+        st.markdown("**Stock level vs. reorder trigger**")
+        gauge = pd.DataFrame({"Measure":["Current stock","Reorder point"],"Units":[row["Current_Stock"],row["Reorder_Point_Units"]]})
+        fig = px.bar(gauge, x="Measure", y="Units", color="Measure",
+                     color_discrete_map={"Current stock":"#4263eb","Reorder point":"#f2b84b"})
+        fig.update_layout(showlegend=False, margin=dict(t=15,b=10), xaxis_title="", yaxis_title=f"Quantity ({row['Unit']})")
+        st.plotly_chart(fig, use_container_width=True)
+    with right:
+        st.markdown("**Product details**")
+        details = pd.DataFrame({
+            "Parameter":["SKU","Category","Supplier","Annual demand","Unit cost","Lead time","Order cost per order"],
+            "Value":[row["SKU"],row["Category"],row["Supplier"],f'{row["Annual_Demand_Units"]:,.0f} {row["Unit"]}',
+                     money(row["Unit_Cost_INR"]),f'{row["Lead_Time_Days"]} days',money(row["Annual_Order_Cost_INR"])]
+        })
+        st.dataframe(details, hide_index=True, use_container_width=True)
+    st.subheader("All product recommendations")
+    display_cols = ["SKU","Product","Current_Stock","EOQ_Units","Safety_Stock_Units","Reorder_Point_Units","Stock_Status","ABC_Class"]
+    st.dataframe(metrics[display_cols].round(2), use_container_width=True, hide_index=True)
+    st.download_button("↓ Download replenishment analysis", metrics.to_csv(index=False).encode("utf-8"),
+                       "inventory_optimization_results.csv", "text/csv", type="primary")
 
-# ---------------------------- ABC ANALYSIS ----------------------------
-with tabs[2]:
+# ---------- ABC Analysis ----------
+with pages[2]:
     st.subheader("ABC inventory classification")
-    st.markdown('<p class="muted">Prioritise management attention using annual consumption value.</p>', unsafe_allow_html=True)
-    a,b,c = st.columns(3)
-    for col, cls, label in [(a,"A","High-value items"),(b,"B","Medium-value items"),(c,"C","Lower-value items")]:
-        subset = inv[inv["ABC_Class"]==cls]
-        col.metric(f"Class {cls}", f"{len(subset)} SKUs", f"₹{subset['Annual_Consumption_Value'].sum():,.0f} annual value")
-    abc_chart = inv.groupby("ABC_Class",as_index=False).agg(Products=("SKU","count"),Annual_Value=("Annual_Consumption_Value","sum"))
-    fig = px.bar(abc_chart,x="ABC_Class",y="Annual_Value",color="ABC_Class",text="Products",
-                 color_discrete_map={"A":"#6655df","B":"#20bfc1","C":"#f2ad4c"},
-                 labels={"ABC_Class":"ABC class","Annual_Value":"Annual consumption value (₹)"})
-    fig.update_layout(height=350,showlegend=False,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(fig,use_container_width=True)
-    abc_table = inv.sort_values("Annual_Consumption_Value",ascending=False)[
-        ["SKU","Product","Annual_Demand","Unit_Cost","Annual_Consumption_Value","Cumulative_Value_%","ABC_Class"]]
-    abc_table.columns=["SKU","Product","Annual demand","Unit cost (₹)","Annual value (₹)","Cumulative value (%)","Class"]
-    st.dataframe(abc_table,use_container_width=True,hide_index=True)
+    st.markdown('<p class="section-note">Prioritise management attention using annual consumption value (annual demand × unit cost).</p>', unsafe_allow_html=True)
+    abc = metrics.groupby("ABC_Class", as_index=False).agg(SKUs=("SKU","count"), Annual_Value_INR=("Annual_Consumption_Value_INR","sum"))
+    total_value = metrics["Annual_Consumption_Value_INR"].sum()
+    abc["Value_Share_Pct"] = np.where(total_value > 0, abc["Annual_Value_INR"] / total_value * 100, 0)
+    cols = st.columns(3)
+    descriptions = {"A":"Highest value priority","B":"Medium value priority","C":"Lower value priority"}
+    for col, cl in zip(cols, ["A","B","C"]):
+        r = abc[abc["ABC_Class"] == cl]
+        count = int(r["SKUs"].sum()) if not r.empty else 0
+        share = float(r["Value_Share_Pct"].sum()) if not r.empty else 0
+        col.metric(f"Class {cl}", f"{count} products", f"{share:.1f}% of annual value")
+        col.caption(descriptions[cl])
+    left,right = st.columns([1,1.2])
+    with left:
+        fig = px.pie(abc, names="ABC_Class", values="Annual_Value_INR", hole=.62,
+                     color="ABC_Class", color_discrete_map={"A":"#4263eb","B":"#f2b84b","C":"#20a486"},
+                     title="Annual consumption value share")
+        fig.update_layout(margin=dict(t=55,b=10))
+        st.plotly_chart(fig, use_container_width=True)
+    with right:
+        fig = px.bar(metrics, x="SKU", y="Annual_Consumption_Value_INR", color="ABC_Class",
+                     color_discrete_map={"A":"#4263eb","B":"#f2b84b","C":"#20a486"},
+                     title="Annual consumption value by SKU")
+        fig.update_layout(margin=dict(t=55,b=10), xaxis_title="", yaxis_title="Annual value (₹)")
+        st.plotly_chart(fig, use_container_width=True)
+    st.dataframe(metrics[["SKU","Product","Annual_Consumption_Value_INR","Cumulative_Value_Pct","ABC_Class"]].round(2),
+                 use_container_width=True, hide_index=True)
 
-# -------------------------- DEMAND FORECAST --------------------------
-with tabs[3]:
-    st.subheader("Demand forecast")
-    st.markdown('<p class="muted">A simple moving-average baseline using the latest available sales observations.</p>',unsafe_allow_html=True)
-    if hist.empty:
-        st.warning("Sales history file was not found or did not contain usable demand data.")
-    else:
-        product_list = inv["SKU"].astype(str).tolist()
-        selected = st.selectbox("Choose SKU to inspect",product_list,key="forecast_sku")
-        h = hist[hist["SKU"].astype(str)==selected].copy()
-        h = h.tail(18)
-        product_name = inv.loc[inv["SKU"].astype(str)==selected,"Product"].iloc[0]
-        if h.empty:
-            st.info("No sales history is available for this SKU.")
-        else:
-            forecast_value = float(h["Demand"].tail(forecast_months).mean())
-            avg_hist = float(h["Demand"].mean())
-            x1,x2,x3 = st.columns(3)
-            x1.metric("Next-month estimate",f"{forecast_value:,.1f} units")
-            x2.metric("Historical average",f"{avg_hist:,.1f} units")
-            x3.metric("Forecast window",f"{forecast_months} periods")
-            h["Period"] = h["Month"].astype(str)
-            fig = go.Figure()
-            fig.add_trace(go.Scatter(x=h["Period"],y=h["Demand"],mode="lines+markers",name="Actual demand",
-                                     line=dict(color="#6756df",width=3),marker=dict(size=7)))
-            fig.add_trace(go.Scatter(x=["Next period"],y=[forecast_value],mode="markers",name="Moving average forecast",
-                                     marker=dict(color="#20bfc1",size=13,symbol="diamond")))
-            fig.update_layout(height=370,margin=dict(l=15,r=15,t=25,b=15),paper_bgcolor="rgba(0,0,0,0)",
-                              plot_bgcolor="rgba(0,0,0,0)",xaxis_title="Period",yaxis_title="Demand (units)",
-                              legend=dict(orientation="h",y=1.12))
-            st.plotly_chart(fig,use_container_width=True)
-            st.caption(f"Forecast shown for {product_name}. This is a baseline moving average, not a trained machine-learning model.")
+# ---------- Demand Forecast ----------
+with pages[3]:
+    st.subheader("Demand trends & baseline forecast")
+    st.markdown('<p class="section-note">Explore historical monthly demand and calculate a simple moving-average estimate.</p>', unsafe_allow_html=True)
+    sku_options = hist["SKU"].drop_duplicates().tolist()
+    chosen = st.selectbox("Select SKU", sku_options, key="forecast_sku")
+    h = hist[hist["SKU"] == chosen].sort_values("Month").copy()
+    window = st.slider("Moving-average window (months)", min_value=2, max_value=6, value=3)
+    h["Moving_Average"] = h["Demand_Units"].rolling(window).mean()
+    recent = float(h["Demand_Units"].tail(window).mean())
+    m1,m2,m3 = st.columns(3)
+    m1.metric("Latest month demand", f'{h["Demand_Units"].iloc[-1]:,.0f} units')
+    m2.metric(f"{window}-month average", f'{recent:,.1f} units')
+    m3.metric("Forecast baseline", f'{recent:,.1f} units')
+    plot = h.copy()
+    plot["Month_Label"] = plot["Month"].dt.strftime("%b %Y")
+    fig = px.line(plot, x="Month_Label", y=["Demand_Units","Moving_Average"], markers=True,
+                  title=f"Demand history and moving average · {chosen}",
+                  color_discrete_map={"Demand_Units":"#4263eb","Moving_Average":"#f2a541"})
+    fig.update_layout(margin=dict(t=55,b=10), xaxis_title="", yaxis_title="Demand (units)", legend_title="")
+    st.plotly_chart(fig, use_container_width=True)
+    st.info("This is a simple baseline forecast, not a validated machine-learning model. Evaluate forecast errors on unseen data before operational use.")
 
-# ---------------------------- COST ANALYSIS ----------------------------
-with tabs[4]:
-    st.subheader("Inventory cost analysis")
-    st.markdown('<p class="muted">Estimate annual ordering and cycle-stock holding costs at the calculated EOQ.</p>',unsafe_allow_html=True)
-    total_order = inv["Order_Cycle_Cost"].sum()
-    total_hold = inv["Holding_Cycle_Cost"].sum()
-    total_est = inv["Estimated_Annual_Cost"].sum()
-    k1,k2,k3 = st.columns(3)
-    k1.metric("Annual ordering cost",f"₹{total_order:,.0f}")
-    k2.metric("Annual holding cost",f"₹{total_hold:,.0f}")
-    k3.metric("Estimated relevant cost",f"₹{total_est:,.0f}")
-    cost_df = pd.DataFrame({"Cost type":["Ordering cost","Cycle-stock holding cost"],"Annual cost (₹)":[total_order,total_hold]})
-    fig = px.bar(cost_df,x="Cost type",y="Annual cost (₹)",color="Cost type",
-                 color_discrete_sequence=["#6857e8","#20bfc1"],text_auto=",.0f")
-    fig.update_layout(showlegend=False,height=330,paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="rgba(0,0,0,0)")
-    st.plotly_chart(fig,use_container_width=True)
-    cost_table = inv[["SKU","Product","EOQ","Order_Cycle_Cost","Holding_Cycle_Cost","Estimated_Annual_Cost"]].copy()
-    cost_table.columns=["SKU","Product","EOQ quantity","Ordering cost (₹)","Holding cost (₹)","Total relevant cost (₹)"]
-    st.dataframe(cost_table,use_container_width=True,hide_index=True)
-    st.caption("This estimate excludes purchase cost, shortage cost, obsolescence, quantity discounts and other operational costs.")
+# ---------- Cost Analysis ----------
+with pages[4]:
+    st.subheader("Inventory cost intelligence")
+    st.markdown('<p class="section-note">Compare the estimated annual ordering and cycle-stock holding costs at the calculated EOQ.</p>', unsafe_allow_html=True)
+    total_order = metrics["Annual_Ordering_Cost_at_EOQ_INR"].sum()
+    total_hold = metrics["Annual_Holding_Cost_at_EOQ_INR"].sum()
+    c1,c2,c3 = st.columns(3)
+    c1.metric("Annual ordering cost", money(total_order))
+    c2.metric("Cycle-stock holding cost", money(total_hold))
+    c3.metric("Relevant annual cost", money(total_order + total_hold))
+    cost = metrics[["SKU","Annual_Ordering_Cost_at_EOQ_INR","Annual_Holding_Cost_at_EOQ_INR"]].melt(
+        id_vars="SKU", var_name="Cost_Type", value_name="Cost_INR")
+    cost["Cost_Type"] = cost["Cost_Type"].map({
+        "Annual_Ordering_Cost_at_EOQ_INR":"Ordering cost",
+        "Annual_Holding_Cost_at_EOQ_INR":"Holding cost"
+    })
+    fig = px.bar(cost, x="SKU", y="Cost_INR", color="Cost_Type", barmode="group",
+                 color_discrete_map={"Ordering cost":"#4263eb","Holding cost":"#20a486"},
+                 title="Estimated annual relevant costs by SKU")
+    fig.update_layout(margin=dict(t=55,b=10), xaxis_title="", yaxis_title="Cost (₹)", legend_title="")
+    st.plotly_chart(fig, use_container_width=True)
+    st.dataframe(metrics[["SKU","Product","Annual_Ordering_Cost_at_EOQ_INR","Annual_Holding_Cost_at_EOQ_INR","Relevant_Annual_Cost_at_EOQ_INR"]].round(2),
+                 use_container_width=True, hide_index=True)
+    st.caption("Excludes purchase spend, shortage costs, taxes, quantity discounts and capacity constraints.")
 
-# -------------------------- DATA MANAGEMENT --------------------------
-with tabs[5]:
+# ---------- Data Management ----------
+with pages[5]:
     st.subheader("Data management")
-    st.markdown('<p class="muted">Review the source datasets used by this prototype and export the calculated inventory view.</p>',unsafe_allow_html=True)
+    st.markdown('<p class="section-note">Upload validated CSV files, test stock scenarios and download the current working data.</p>', unsafe_allow_html=True)
+    st.warning("Edits are stored only for the current app session. Download updated files before leaving or refreshing.")
+    with st.expander("Required CSV structure"):
+        st.markdown("**Inventory master columns**")
+        st.code(", ".join(REQUIRED_INV), language="text")
+        st.markdown("**Sales history columns**")
+        st.code(", ".join(REQUIRED_HIST), language="text")
+    left,right = st.columns(2)
+    with left:
+        up_inv = st.file_uploader("Upload inventory master CSV", type=["csv"], key="up_inv")
+        if up_inv:
+            try:
+                st.session_state.inventory = validate_inventory(pd.read_csv(up_inv))
+                st.success(f"Loaded {len(st.session_state.inventory)} inventory records.")
+                st.rerun()
+            except Exception as e:
+                st.error(str(e))
+    with right:
+        up_hist = st.file_uploader("Upload monthly sales history CSV", type=["csv"], key="up_hist")
+        if up_hist:
+            try:
+                st.session_state.history = validate_history(pd.read_csv(up_hist))
+                st.success(f"Loaded {len(st.session_state.history)} demand records.")
+                st.rerun()
+            except Exception as e:
+                st.error(str(e))
     d1,d2 = st.columns(2)
-    with d1:
-        st.markdown("#### Inventory dataset")
-        st.write(f"**{len(inventory_raw):,}** rows · **{len(inventory_raw.columns)}** columns")
-        st.dataframe(inventory_raw.head(10),use_container_width=True,hide_index=True)
-        st.download_button("Download inventory source",inventory_raw.to_csv(index=False).encode("utf-8"),
-                           "sample_inventory.csv","text/csv")
-    with d2:
-        st.markdown("#### Sales history dataset")
-        if history_raw is not None:
-            st.write(f"**{len(history_raw):,}** rows · **{len(history_raw.columns)}** columns")
-            st.dataframe(history_raw.head(10),use_container_width=True,hide_index=True)
-            st.download_button("Download sales history",history_raw.to_csv(index=False).encode("utf-8"),
-                               "sales_history.csv","text/csv")
-        else:
-            st.warning("Sales history file is unavailable.")
-    st.info("This version reads the sample CSV files from the repository. Uploaded changes are not saved to a permanent database.")
+    d1.download_button("↓ Download inventory CSV", inv.to_csv(index=False).encode("utf-8"), "inventory_master.csv", "text/csv")
+    d2.download_button("↓ Download sales history CSV", hist.to_csv(index=False).encode("utf-8"), "sales_history.csv", "text/csv")
+    st.divider()
+    st.markdown("**Stock what-if scenario**")
+    edit_sku = st.selectbox("Choose SKU to adjust", inv["SKU"].tolist(), key="edit_sku")
+    current = int(inv.loc[inv["SKU"] == edit_sku, "Current_Stock"].iloc[0])
+    new_stock = st.number_input("Scenario stock quantity", min_value=0, value=current, step=1)
+    b1,b2 = st.columns(2)
+    with b1:
+        if st.button("Apply scenario", type="primary", use_container_width=True):
+            st.session_state.inventory.loc[st.session_state.inventory["SKU"] == edit_sku, "Current_Stock"] = new_stock
+            st.success("Scenario applied. Review the updated Overview and Reorder sections.")
+            st.rerun()
+    with b2:
+        if st.button("Reset sample data", use_container_width=True):
+            st.session_state.inventory = load_csv(INV_PATH)
+            st.session_state.history = load_csv(HIST_PATH)
+            st.success("Original sample data restored.")
+            st.rerun()
 
-# ----------------------------- METHODOLOGY -----------------------------
-with tabs[6]:
-    st.subheader("How StockWise works")
-    st.markdown("The application combines classical inventory-control techniques to support replenishment and prioritisation decisions.")
-    st.markdown("#### Calculation workflow")
-    st.markdown("""
-    <div class="card">
-    <b>Inventory + sales data</b> &nbsp;→&nbsp; <b>Data preparation</b> &nbsp;→&nbsp;
-    <b>EOQ and safety stock</b> &nbsp;→&nbsp; <b>Reorder point</b> &nbsp;→&nbsp;
-    <b>ABC classification</b> &nbsp;→&nbsp; <b>Dashboards and decisions</b>
-    </div><br>
-    """,unsafe_allow_html=True)
-    with st.expander("1. Economic Order Quantity (EOQ)",expanded=True):
+# ---------- Methodology ----------
+with pages[6]:
+    st.subheader("Methodology & model assumptions")
+    st.markdown('<p class="section-note">The decision logic behind the recommendations, including formulas and boundaries.</p>', unsafe_allow_html=True)
+    with st.expander("01 · Economic Order Quantity (EOQ)", expanded=True):
         st.latex(r"EOQ = \\sqrt{\\frac{2DS}{H}}")
-        st.write("D = annual demand, S = ordering cost per order, and H = annual holding cost per unit. EOQ estimates an order size that balances ordering and holding costs.")
-    with st.expander("2. Safety stock"):
-        st.latex(r"Safety\\ Stock = Z \\times \\sigma_d \\times \\sqrt{L}")
-        st.write("Z is the service-level factor, σd is daily demand standard deviation, and L is lead time in days. This formula assumes fixed lead time and independent daily demand variation.")
-    with st.expander("3. Reorder point"):
-        st.latex(r"ROP = (Average\\ Daily\\ Demand \\times Lead\\ Time) + Safety\\ Stock")
-        st.write("The reorder point indicates the stock level at which replenishment should be initiated.")
-    with st.expander("4. ABC analysis"):
-        st.write("Annual consumption value = annual demand × unit cost. Products are ranked by value and grouped into A (roughly first 80%), B (next up to 95%) and C (remaining value).")
-    with st.expander("5. Moving-average demand forecast"):
-        st.latex(r"Forecast = \\frac{Demand_{t}+Demand_{t-1}+...+Demand_{t-n+1}}{n}")
-        st.write("The next-period estimate is the average of the latest selected observations. It is a simple baseline and does not capture trend or seasonality.")
-    st.markdown("#### Important assumptions and limitations")
-    st.write("- Sample data is simulated for academic demonstration.")
-    st.write("- Lead time is treated as fixed; demand variability is represented using the provided daily standard deviation.")
-    st.write("- Inventory status compares on-hand stock with reorder point and does not calculate full inventory position including open orders.")
-    st.write("- Forecasting uses a moving average, not a validated machine-learning model.")
-    st.write("- No purchase orders are issued and no changes are persisted to a database.")
-
-st.markdown("---")
-st.markdown('<div style="text-align:center;color:#89879e;font-size:.82rem">STOCKWISE · Smart Inventory Optimization System · Academic prototype</div>',unsafe_allow_html=True)
+        st.write("D = annual demand, S = ordering cost per order, and H = annual holding cost per unit. This prototype uses H = unit cost × annual holding-rate assumption.")
+    with st.expander("02 · Safety stock"):
+        st.latex(r"SS = z \\times \\sigma_d \\times \\sqrt{L}")
+        st.write("Assumes independent daily demand variation and fixed lead time. z is the service-level factor, σd is daily demand standard deviation, and L is lead time in days.")
+    with st.expander("03 · Reorder point"):
+        st.latex(r"ROP = (\\text{Average daily demand} \\times L) + SS")
+        st.write("Average daily demand is estimated as annual demand divided by working days per year.")
+    with st.expander("04 · ABC classification"):
+        st.latex(r"\\text{Annual consumption value} = \\text{Annual demand} \\times \\text{Unit cost}")
+        st.write("SKUs are ranked from highest to lowest annual consumption value and classified using cumulative-value thresholds of 80%, 95% and 100%.")
+    with st.expander("05 · Moving-average demand forecast"):
+        st.latex(r"\\text{Forecast} = \\frac{\\text{Sum of latest N monthly demands}}{N}")
+        st.write("The next-month baseline is the arithmetic mean of the latest N observations. Compare forecast errors against simple or seasonal baselines using MAE or MAPE on unseen months.")
+    st.markdown("### Assumptions & limitations")
+    st.markdown("""
+    - The datasets are simulated for demonstration and are not actual company records.
+    - Lead time is treated as fixed; variable lead time is not modelled.
+    - Daily demand variation is assumed independent for the safety-stock formula.
+    - EOQ assumes stable demand, constant ordering and holding costs, instantaneous replenishment and no quantity discounts.
+    - The stock alert compares on-hand stock with the reorder point. A production system should calculate inventory position using on-hand stock, open purchase orders and backorders.
+    - Uploaded changes are session-only. The app does not issue purchase orders or connect to an ERP/database.
+    """)
